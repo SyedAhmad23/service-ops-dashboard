@@ -14,6 +14,7 @@ export const DEFAULT_PAGE_SIZE = 10;
 export const MAX_PAGE_SIZE = 50;
 
 export const requestStatusSchema = z.enum(REQUEST_STATUSES);
+export const requestSortFieldSchema = z.enum(REQUEST_SORT_FIELDS);
 export const requestIdSchema = z.string().regex(/^REQ-\d{4}$/, "Request ID must look like REQ-1001");
 
 export const serviceRequestSchema = z.object({
@@ -32,7 +33,7 @@ export const serviceRequestSchema = z.object({
 export const requestListQuerySchema = z.object({
   search: z.string().trim().max(100).default(""),
   status: requestStatusSchema.optional(),
-  sort: z.enum(REQUEST_SORT_FIELDS).default("createdAt"),
+  sort: requestSortFieldSchema.default("createdAt"),
   order: z.enum(["asc", "desc"]).default("desc"),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
@@ -50,6 +51,7 @@ export const requestListResponseSchema = z.object({
 });
 
 export type RequestStatus = z.infer<typeof requestStatusSchema>;
+export type RequestSortField = z.infer<typeof requestSortFieldSchema>;
 export type ServiceRequest = z.infer<typeof serviceRequestSchema>;
 export type RequestListQuery = z.infer<typeof requestListQuerySchema>;
 export type RequestListResponse = z.infer<typeof requestListResponseSchema>;
