@@ -25,7 +25,9 @@ beforeEach(() => {
   onSignedIn.mockReset();
   fetchMock.mockClear();
   vi.stubGlobal("fetch", fetchMock);
-  render(<SignInForm returnTo="/?status=pending" onSignedIn={onSignedIn} />);
+  render(
+    <SignInForm returnTo="/?status=pending" testAccounts={TEST_ACCOUNTS} onSignedIn={onSignedIn} />,
+  );
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -57,4 +59,20 @@ it("says when the server cannot be reached", async () => {
   fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
   await submit(admin.user.email, admin.password);
   expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't reach the server.");
+});
+
+it("fills in a test account, ready to sign in", async () => {
+  await userEvent.click(screen.getByRole("button", { name: `Fill in ${admin.user.name}` }));
+  expect(screen.getByRole("button", { name: "Sign in" })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(onSignedIn).toHaveBeenCalledWith("/?status=pending"));
+});
+
+it("shows and hides the password", async () => {
+  const password = screen.getByLabelText("Password");
+  expect(password).toHaveAttribute("type", "password");
+  await userEvent.click(screen.getByRole("button", { name: "Show password" }));
+  expect(password).toHaveAttribute("type", "text");
+  await userEvent.click(screen.getByRole("button", { name: "Hide password" }));
+  expect(password).toHaveAttribute("type", "password");
 });
