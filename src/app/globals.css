@@ -1,1 +1,36 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter/wght.css";
+
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+
+  --color-canvas: #f3f5f7;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f0f5f6;
+  --color-line: #d9dfe5;
+  --color-line-strong: #83909c;
+  --color-ink: #17212b;
+  --color-ink-muted: #52606d;
+
+  --color-accent: #0b5c5e;
+  --color-accent-hover: #084748;
+  --color-accent-soft: #e2efef;
+
+  --color-danger: #b42318;
+  --color-danger-soft: #fdf0ee;
+
+  --color-status-pending: #b7770d;
+  --color-status-accepted: #2563b0;
+  --color-status-completed: #2c7a4b;
+  --color-status-cancelled: #7a8793;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-sm text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
