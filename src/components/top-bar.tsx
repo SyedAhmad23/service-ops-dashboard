@@ -13,6 +13,7 @@ export function TopBar({ user }: { user: User }) {
           className="order-last -mx-3 flex h-10 w-full md:order-none md:mx-0 md:h-full md:w-auto"
         >
           <NavLink href="/">Dashboard</NavLink>
+          <NavLink href="/live">Live operations</NavLink>
         </nav>
         <div className="ml-auto flex items-center gap-3">
           <ConnectionStatus />
