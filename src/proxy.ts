@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { CURRENT_PATH_HEADER } from "@/server/current-path";
 
 const TILE_HOST = "https://tile.openstreetmap.org";
 
@@ -9,6 +10,7 @@ export function proxy(request: NextRequest) {
   // Next.js reads the nonce from the request header and adds it to its own scripts.
   const headers = new Headers(request.headers);
   headers.set("Content-Security-Policy", policy);
+  headers.set(CURRENT_PATH_HEADER, request.nextUrl.pathname + request.nextUrl.search);
 
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", policy);
