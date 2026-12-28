@@ -10,8 +10,16 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <SessionQueryProvider>
       <LiveUpdatesProvider>
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-40 focus:rounded focus:bg-surface focus:px-3 focus:py-2 focus:text-accent"
+        >
+          Skip to content
+        </a>
         <TopBar user={user} />
-        <main className="mx-auto max-w-7xl px-4 py-5">{children}</main>
+        <main id="content" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-5 outline-none">
+          {children}
+        </main>
       </LiveUpdatesProvider>
     </SessionQueryProvider>
   );

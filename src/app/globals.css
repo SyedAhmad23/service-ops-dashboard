@@ -35,6 +35,11 @@
 }
 
 @layer base {
+  html {
+    /* Keeps focused rows out from under the sticky top bar and table header. */
+    @apply md:scroll-pt-24;
+  }
+
   body {
     @apply bg-canvas font-sans text-sm text-ink antialiased;
   }
@@ -42,4 +47,10 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
   }
+}
+
+/* Outside a layer, because Leaflet's own styles are too. Its link colour is too close to the text. */
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-accent);
+  text-decoration: underline;
 }

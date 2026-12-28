@@ -45,7 +45,7 @@ export function ProviderList({ providers, selectedId, onSelect }: ProviderListPr
             </li>
           ))
         : Array.from({ length: SKELETON_ROWS }, (_, row) => (
-            <li key={row} className="flex h-16 flex-col justify-between px-4 py-4">
+            <li key={row} className="flex h-[65px] flex-col justify-between px-4 py-4">
               <Skeleton className="h-3 w-full" />
               <Skeleton className="h-3 w-2/3" />
             </li>

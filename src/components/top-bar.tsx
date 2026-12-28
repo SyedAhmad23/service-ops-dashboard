@@ -15,7 +15,7 @@ export function TopBar({ user }: { user: User }) {
           <NavLink href="/">Dashboard</NavLink>
           <NavLink href="/live">Live operations</NavLink>
         </nav>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-3 md:gap-5">
           <ConnectionStatus />
           <span>
             <span className="hidden sm:inline">{user.name} </span>

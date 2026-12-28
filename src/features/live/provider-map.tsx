@@ -31,10 +31,11 @@ export function ProviderMap({ mapRef, providers, selectedId, onSelect }: Provide
       <MapContainer
         ref={mapRef}
         bounds={providers.map(position)}
-        boundsOptions={{ padding: [40, 40] }}
+        // The larger top padding keeps markers clear of the message below.
+        boundsOptions={{ paddingTopLeft: [40, 84], paddingBottomRight: [40, 40] }}
         attributionControl={false}
         className="h-full rounded"
-        style={{ fontFamily: "inherit" }}
+        style={{ fontFamily: "inherit", background: "var(--color-line)" }}
       >
         <AttributionControl prefix={false} />
         <TileLayer
@@ -55,6 +56,8 @@ export function ProviderMap({ mapRef, providers, selectedId, onSelect }: Provide
               position={position(provider)}
               icon={MARKER_ICONS[isSelected ? "selected" : "normal"][status]}
               title={`${provider.name}, ${PROVIDER_STATUS_NAMES[status]}`}
+              // The provider list does the same for keyboards, so markers are not extra tab stops.
+              keyboard={false}
               zIndexOffset={isSelected ? 1000 : 0}
               eventHandlers={{ click: () => onSelect(provider) }}
             >
@@ -70,7 +73,7 @@ export function ProviderMap({ mapRef, providers, selectedId, onSelect }: Provide
       {hasTileError && (
         <p
           role="status"
-          className="absolute top-3 right-3 left-14 z-[1000] rounded border border-line bg-surface px-3 py-2"
+          className="absolute top-3 right-3 left-14 z-[1000] w-fit rounded border border-line bg-surface px-3 py-2"
         >
           The map background didn&apos;t load. Provider positions are still up to date.
         </p>
