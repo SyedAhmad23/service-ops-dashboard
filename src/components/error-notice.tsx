@@ -1,3 +1,4 @@
+import { CircleAlertIcon, RotateCwIcon } from "lucide-react";
 import type { RefObject } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -18,10 +19,14 @@ export function ErrorNotice({ message, onRetry, isRetrying, focusAfterwards }: E
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center justify-between gap-3 rounded border border-danger/30 bg-danger-soft px-4 py-3"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive-soft px-4 py-3"
     >
-      <p className="text-danger">{message}</p>
+      <p className="flex items-center gap-2 font-medium text-destructive">
+        <CircleAlertIcon className="size-4 shrink-0" />
+        {message}
+      </p>
       <Button variant="outline" onClick={retry} disabled={isRetrying}>
+        <RotateCwIcon />
         {isRetrying ? "Retrying…" : "Retry"}
       </Button>
     </div>

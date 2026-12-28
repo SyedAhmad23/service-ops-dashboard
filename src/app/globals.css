@@ -1,56 +1,142 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/ibm-plex-sans/wght.css";
 
+/* Token names follow shadcn/ui, so its components work without changes. */
 @theme {
-  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Variable", system-ui, sans-serif;
 
-  --color-canvas: #f3f5f7;
-  --color-surface: #ffffff;
-  --color-surface-hover: #f0f5f6;
-  --color-line: #d9dfe5;
-  --color-line-strong: #83909c;
-  --color-ink: #17212b;
-  --color-ink-muted: #52606d;
+  --color-background: #f4f4f5;
+  --color-foreground: #18181b;
+  --color-card: #ffffff;
+  --color-card-foreground: #18181b;
+  --color-muted: #fafafa;
+  --color-muted-foreground: #5b5b64;
+  --color-border: #e2e2e6;
+  --color-input: #8a8a94;
+  --color-ring: #18181b;
 
-  --color-accent: #0b5c5e;
-  --color-accent-hover: #084748;
-  --color-accent-soft: #e2efef;
+  --color-primary: #18181b;
+  --color-primary-hover: #3a3a42;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #ececef;
+  --color-accent-foreground: #18181b;
 
-  --color-danger: #b42318;
-  --color-danger-hover: #8f1b12;
-  --color-danger-soft: #fdf0ee;
+  --color-destructive: #b42318;
+  --color-destructive-hover: #8f1b12;
+  --color-destructive-soft: #fdf0ee;
 
-  --color-status-pending: #b7770d;
-  --color-status-accepted: #2563b0;
-  --color-status-completed: #2c7a4b;
-  --color-status-cancelled: #7a8793;
+  --color-sidebar: #141416;
+  --color-sidebar-foreground: #ffffff;
+  --color-sidebar-muted: #b0b0ba;
+  --color-sidebar-accent: #2c2c31;
+  --color-sidebar-border: #36363c;
+  /* The logo, the current menu icon and the route on the sign-in drawing. */
+  --color-sidebar-mark: #c4c4cc;
+
+  --color-pending: #c27803;
+  --color-pending-soft: #fdf1da;
+  --color-pending-foreground: #7f4700;
+  --color-accepted: #0a7cc2;
+  --color-accepted-soft: #e0f2fd;
+  --color-accepted-foreground: #075786;
+  --color-completed: #1c8a58;
+  --color-completed-soft: #e6f5ee;
+  --color-completed-foreground: #14603e;
+  --color-cancelled: #8a8a94;
+  --color-cancelled-soft: #eeeef0;
+  --color-cancelled-foreground: #505058;
+
+  /* Connection states sit on the dark navigation, so they are lighter. */
+  --color-signal-live: #45d093;
+  --color-signal-waiting: #f3b83f;
+  --color-signal-offline: #ff9384;
 
   --animate-live-change: live-change 1.6s ease-out;
 
+  --animate-menu-open: menu-open 120ms ease-out;
+
+  @keyframes menu-open {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+
+  --animate-shimmer: shimmer 1.5s ease-in-out infinite;
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+
   @keyframes live-change {
     from {
-      background-color: #bfe0de;
+      background-color: var(--live-change, #dcdce1);
     }
   }
 }
 
 @layer base {
   html {
-    /* Keeps focused rows out from under the sticky top bar and table header. */
-    @apply md:scroll-pt-24;
+    /* Keeps focused rows out from under the sticky navigation and table header. */
+    @apply md:scroll-pt-28 lg:scroll-pt-14;
   }
 
   body {
-    @apply bg-canvas font-sans text-sm text-ink antialiased;
+    @apply bg-background font-sans text-sm text-foreground antialiased;
+  }
+
+  button:not([aria-disabled="true"]) {
+    cursor: pointer;
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-accent;
+    @apply outline-2 outline-offset-2 outline-ring;
   }
 }
 
-/* Outside a layer, because Leaflet's own styles are too. Its link colour is too close to the text. */
+/* Outside a layer, because Leaflet's own styles are too, and `body` makes these win over them. */
+body .leaflet-container {
+  font: inherit;
+  background: #e6e6e9;
+}
+
+/* Quiet map colours, so the markers stand out. */
+.leaflet-tile-pane {
+  filter: saturate(0.15) brightness(1.05) contrast(0.92);
+}
+
+.leaflet-container .leaflet-control-attribution {
+  font-size: 12px;
+}
+
 .leaflet-container .leaflet-control-attribution a {
-  color: var(--color-accent);
+  color: var(--color-primary);
   text-decoration: underline;
+}
+
+.leaflet-container .leaflet-bar {
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.leaflet-container .leaflet-bar a {
+  color: var(--color-foreground);
+}
+
+.leaflet-container .leaflet-tooltip {
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--color-foreground);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.leaflet-container .leaflet-tooltip-top::before {
+  border-top-color: var(--color-foreground);
 }

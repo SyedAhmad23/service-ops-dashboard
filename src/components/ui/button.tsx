@@ -3,14 +3,14 @@ import type { ComponentProps, MouseEvent } from "react";
 import { cn } from "@/lib/cn";
 
 const buttonVariants = cva(
-  "inline-flex h-8 shrink-0 items-center justify-center rounded px-3 font-medium whitespace-nowrap transition-colors aria-disabled:cursor-not-allowed aria-disabled:opacity-60",
+  "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md px-3.5 font-medium whitespace-nowrap transition-colors aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&>svg]:size-4",
   {
     variants: {
       variant: {
-        primary: "bg-accent text-white hover:bg-accent-hover",
-        outline: "border border-line-strong bg-surface text-ink hover:bg-surface-hover",
-        danger: "bg-danger text-white hover:bg-danger-hover",
-        ghost: "text-accent hover:bg-accent-soft",
+        primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
+        outline: "border border-input bg-card text-foreground hover:bg-muted",
+        destructive: "bg-destructive text-white hover:bg-destructive-hover",
+        ghost: "text-primary hover:bg-accent",
       },
     },
     defaultVariants: { variant: "primary" },

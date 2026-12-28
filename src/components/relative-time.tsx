@@ -10,7 +10,7 @@ export function ExactTime({ value }: { value: string }) {
   return (
     <time dateTime={value} className="tabular-nums">
       {formatExactTime(value)}{" "}
-      <span className="text-ink-muted">({formatRelativeTime(value, now)})</span>
+      <span className="block text-muted-foreground">{formatRelativeTime(value, now)}</span>
     </time>
   );
 }

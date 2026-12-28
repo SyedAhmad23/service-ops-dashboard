@@ -50,7 +50,10 @@ export function CancelRequest({ request, focusAfterwards }: CancelRequestProps) 
       <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
         {request.status === "pending" && (
           <AlertDialogTrigger asChild>
-            <Button variant="outline" className="border-danger text-danger">
+            <Button
+              variant="outline"
+              className="border-destructive text-destructive hover:bg-destructive-soft"
+            >
               Cancel request
             </Button>
           </AlertDialogTrigger>
@@ -67,7 +70,7 @@ export function CancelRequest({ request, focusAfterwards }: CancelRequestProps) 
             {request.customer} will not get a provider for this request. You can&apos;t undo this.
           </AlertDialogDescription>
           {error && !hasStatusChanged && (
-            <p role="alert" className="rounded bg-danger-soft px-3 py-2 text-danger">
+            <p role="alert" className="rounded-md bg-destructive-soft px-3 py-2 text-destructive">
               Couldn&apos;t cancel the request. Try again.
             </p>
           )}
@@ -77,7 +80,7 @@ export function CancelRequest({ request, focusAfterwards }: CancelRequestProps) 
                 Keep request
               </Button>
             </AlertDialogCancel>
-            <Button variant="danger" disabled={isPending} onClick={confirm}>
+            <Button variant="destructive" disabled={isPending} onClick={confirm}>
               {isPending ? "Cancelling…" : error ? "Try again" : "Cancel request"}
             </Button>
           </div>
