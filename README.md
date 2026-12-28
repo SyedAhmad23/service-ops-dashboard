@@ -66,7 +66,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-They build the app and start their own server on port 3187, with the simulator off and fresh data. They cover an admin finding and cancelling a request, a viewer being refused, and an accessibility scan of the main screens at four widths.
+They build the app and start their own server on port 3187, with the simulator off and fresh data. They cover an admin finding and cancelling a request, a viewer being refused, the sidebar, and an accessibility scan of the main screens at four widths.
 
 ## What to look at
 
@@ -81,7 +81,7 @@ They build the app and start their own server on port 3187, with the simulator o
 src/
   app/          pages and API routes (route handlers under api/)
   features/     auth, requests and live: components, queries and their tests
-  components/   shared UI, with the shadcn/ui-style base components in ui/
+  components/   shared UI, with the shadcn/ui base components in ui/
   shared/       Zod schemas and types used by both the API and the client
   server/       store, seed, simulator, sessions, access checks (never sent to the browser)
   lib/          API client, query client and small helpers
@@ -104,7 +104,7 @@ admin cancel┘     └─────> /api/requests, /api/providers ───�
 - **The URL holds the list state,** so refresh, Back and shared links work.
 - **Server-Sent Events, not WebSocket.** Updates only go from server to browser, and SSE works in a normal route handler with the same session cookie.
 
-Main libraries: Next.js, React, TanStack Query and Table, Zod, Tailwind CSS, Radix (the cancel dialog's focus handling), Leaflet with react-leaflet, and Inter as a bundled font.
+Main libraries: Next.js, React, TanStack Query and Table, Zod, Tailwind CSS, shadcn/ui components on Radix, Lucide icons (the icon set shadcn/ui uses), Leaflet with react-leaflet, and IBM Plex Sans as a bundled font.
 
 ## How sync works
 
@@ -146,6 +146,7 @@ The simulator sends a duplicate and an older event at fixed intervals, so these 
 - **Errors:** always `{ "error": { "code", "message" } }`. A wrong email and a wrong password give the same answer.
 - **Browser:** the CSP allows scripts only with a nonce that is new for each page view, and images only from this app and OpenStreetMap. Inline styles are allowed, because Leaflet and Radix position elements with them.
 - **Expired sessions:** cached data is cleared, and the return address after sign-in must be a path inside this app.
+- A second cookie only remembers if the sidebar is pinned.
 - Nothing is kept in `localStorage`, and no secret reaches the browser code.
 
 ### What production would do differently
