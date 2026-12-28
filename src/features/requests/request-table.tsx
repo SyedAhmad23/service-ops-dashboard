@@ -113,7 +113,7 @@ export function RequestTable({ requests, query }: RequestTableProps) {
                   <button
                     type="button"
                     onClick={header.column.getToggleSortingHandler()}
-                    className="flex h-9 w-full items-center gap-1 px-3 whitespace-nowrap hover:text-ink lg:px-4 focus-visible:-outline-offset-2"
+                    className="flex h-9 w-full items-center gap-1 px-2.5 whitespace-nowrap hover:text-ink lg:px-4 focus-visible:-outline-offset-2"
                   >
                     <table.FlexRender header={header} />
                     <span aria-hidden className="w-3 text-ink">
@@ -133,7 +133,7 @@ export function RequestTable({ requests, query }: RequestTableProps) {
                 {row.getAllCells().map((cell) => (
                   <td
                     key={cell.id}
-                    className="h-10 truncate border-b border-line px-3 lg:px-4 [tr:last-child>&]:border-b-0"
+                    className="h-10 truncate border-b border-line px-2.5 lg:px-4 [tr:last-child>&]:border-b-0"
                   >
                     <table.FlexRender cell={cell} />
                   </td>
@@ -145,7 +145,7 @@ export function RequestTable({ requests, query }: RequestTableProps) {
                 {columns.map((_, cell) => (
                   <td
                     key={cell}
-                    className="h-10 border-b border-line px-3 lg:px-4 [tr:last-child>&]:border-b-0"
+                    className="h-10 border-b border-line px-2.5 lg:px-4 [tr:last-child>&]:border-b-0"
                   >
                     <Skeleton className="h-3 w-3/4 align-middle" />
                   </td>
