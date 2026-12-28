@@ -1,9 +1,11 @@
 "use client";
 
+import { XIcon } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useRef } from "react";
 import { ErrorNotice } from "@/components/error-notice";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
 import type { RequestListResponse } from "@/shared/service-request";
 import { ListPagination } from "./list-pagination";
@@ -33,23 +35,11 @@ export function RequestDashboard() {
   }
 
   return (
-    <div className="space-y-4">
-      <h1 ref={headingRef} tabIndex={-1} className="text-lg font-semibold">
+    <div className="space-y-5">
+      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-tight">
         Requests
       </h1>
       <StatusCounts counts={data?.counts} isLoading={isPending} selected={query.status} />
-
-      <div className="flex flex-wrap items-center gap-3">
-        <RequestSearch search={query.search} />
-        {isFiltered && (
-          <Button variant="ghost" onClick={clearAll} className="-ml-3 sm:ml-0">
-            Clear filters
-          </Button>
-        )}
-        <p role="status" className="sr-only">
-          {data && !isPlaceholderData && `${data.pagination.totalItems} requests found`}
-        </p>
-      </div>
 
       {isError && (
         <ErrorNotice
@@ -60,27 +50,43 @@ export function RequestDashboard() {
         />
       )}
 
-      {(isPending || (data && data.items.length > 0)) && (
-        <div
-          aria-busy={isPending || isPlaceholderData}
-          className={cn(
-            "rounded border border-line bg-surface transition-opacity",
-            isPlaceholderData && "opacity-60",
+      <Card>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 md:px-2.5 lg:px-4">
+          <RequestSearch search={query.search} />
+          {isFiltered && (
+            <Button variant="ghost" onClick={clearAll}>
+              <XIcon />
+              Clear filters
+            </Button>
           )}
-        >
-          <div className="hidden md:block">
-            <RequestTable requests={data?.items} query={query} />
-          </div>
-          <div className="md:hidden">
-            <RequestCards requests={data?.items} query={query} />
-          </div>
+          <p role="status" className="text-muted-foreground tabular-nums sm:ml-auto">
+            {data &&
+              !isPlaceholderData &&
+              `${data.pagination.totalItems} ${data.pagination.totalItems === 1 ? "request" : "requests"}`}
+          </p>
         </div>
-      )}
 
-      {data?.items.length === 0 && (
-        <EmptyList data={data} onClearFilters={clearAll} onGoToFirstPage={goToFirstPage} />
-      )}
-      {data && data.items.length > 0 && <ListPagination pagination={data.pagination} />}
+        {(isPending || (data && data.items.length > 0)) && (
+          <div
+            aria-busy={isPending || isPlaceholderData}
+            className={cn("transition-opacity", isPlaceholderData && "opacity-60")}
+          >
+            <div className="hidden md:block">
+              <RequestTable requests={data?.items} query={query} />
+            </div>
+            <div className="md:hidden">
+              <RequestCards requests={data?.items} query={query} />
+            </div>
+          </div>
+        )}
+
+        {data?.items.length === 0 && (
+          <EmptyList data={data} onClearFilters={clearAll} onGoToFirstPage={goToFirstPage} />
+        )}
+        {data && data.items.length > 0 && (
+          <ListPagination pagination={data.pagination} selectedPageSize={query.pageSize} />
+        )}
+      </Card>
     </div>
   );
 }
@@ -96,7 +102,7 @@ function EmptyList({ data, onClearFilters, onGoToFirstPage }: EmptyListProps) {
   const isPastLastPage = data.pagination.totalItems > 0;
 
   return (
-    <div className="flex flex-col items-center gap-3 rounded border border-line bg-surface px-4 py-12 text-center">
+    <div className="flex flex-col items-center gap-3 border-t border-border px-4 py-16 text-center">
       {isPastLastPage ? (
         <>
           <p>There is nothing on this page.</p>

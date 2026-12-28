@@ -97,6 +97,25 @@ describe("RequestDashboard", () => {
     expect(screen.getByText("Page 2 of 5")).toBeInTheDocument();
   });
 
+  it("changes how many rows a page has, and goes back to page 1", async () => {
+    renderDashboard("/?status=pending&page=2");
+    await screen.findByText("Page 2 of 2");
+
+    await userEvent.click(screen.getByRole("combobox", { name: "Rows per page" }));
+    await userEvent.click(screen.getByRole("option", { name: "20" }));
+
+    await waitFor(() => expect(tableRows()).toHaveLength(16));
+    expect(window.location.search).toBe("?status=pending&pageSize=20");
+    expect(screen.getByText("Page 1 of 1")).toBeInTheDocument();
+  });
+
+  it("shows a page size from a shared link, even one that is not in the list", async () => {
+    renderDashboard("/?pageSize=15");
+    await loadedLink("REQ-1034");
+    expect(tableRows()).toHaveLength(15);
+    expect(screen.getByRole("combobox", { name: "Rows per page" })).toHaveTextContent("15");
+  });
+
   it("sorts from a column header and shows the direction", async () => {
     renderDashboard();
     await loadedLink("REQ-1048");
@@ -154,8 +173,8 @@ describe("RequestDashboard", () => {
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
 
     await waitFor(() => expect(onSessionExpired).toHaveBeenCalled());
-    expect(client.getQueryCache().findAll({ predicate: (q) => q.state.data !== undefined })).toEqual(
-      [],
-    );
+    expect(
+      client.getQueryCache().findAll({ predicate: (q) => q.state.data !== undefined }),
+    ).toEqual([]);
   });
 });

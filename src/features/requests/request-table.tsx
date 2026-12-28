@@ -5,16 +5,19 @@ import {
   useTable,
   type SortingState,
 } from "@tanstack/react-table";
+import { ArrowDownIcon, ArrowUpIcon, ChevronRightIcon, ChevronsUpDownIcon } from "lucide-react";
 import Link from "next/link";
 import { RelativeTime } from "@/components/relative-time";
+import { Avatar } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableCell, TableHead, TableRow } from "@/components/ui/table";
 import {
   requestSortFieldSchema,
   type RequestListQuery,
   type ServiceRequest,
 } from "@/shared/service-request";
 import { changeListQuery } from "./list-query";
-import { StatusLabel } from "./status-label";
+import { StatusBadge } from "./status-label";
 
 const features = tableFeatures({ rowSortingFeature });
 const column = createColumnHelper<typeof features, ServiceRequest>();
@@ -28,31 +31,52 @@ const columns = column.columns([
     cell: ({ getValue }) => (
       <Link
         href={`/requests/${getValue()}`}
-        className="font-medium text-accent tabular-nums after:absolute after:inset-0"
+        className="font-semibold text-primary group-hover:underline after:absolute after:inset-0"
       >
         {getValue()}
       </Link>
     ),
   }),
-  column.accessor("customer", { header: "Customer" }),
+  column.accessor("customer", {
+    header: "Customer",
+    cell: ({ getValue }) => getValue(),
+  }),
   column.accessor("providerName", {
     id: "provider",
     header: "Provider",
-    cell: ({ getValue }) => getValue() ?? <span className="text-ink-muted">Not assigned</span>,
+    cell: ({ getValue }) => {
+      const name = getValue();
+      if (!name) return <span className="text-muted-foreground">Not assigned</span>;
+      return (
+        <span className="flex items-center gap-2">
+          <Avatar name={name} className="hidden size-6 text-[0.625rem] lg:flex" />
+          <span className="truncate">{name}</span>
+        </span>
+      );
+    },
   }),
   column.accessor("status", {
     header: "Status",
-    cell: ({ getValue }) => <StatusLabel status={getValue()} />,
+    cell: ({ getValue }) => <StatusBadge status={getValue()} />,
   }),
   column.accessor("createdAt", {
     header: "Created",
     sortDescFirst: true,
-    cell: ({ getValue }) => <RelativeTime value={getValue()} />,
+    cell: ({ getValue }) => (
+      <span className="text-muted-foreground">
+        <RelativeTime value={getValue()} />
+      </span>
+    ),
   }),
   column.accessor("updatedAt", {
     header: "Last updated",
     sortDescFirst: true,
-    cell: ({ getValue }) => <RelativeTime value={getValue()} />,
+    cell: ({ getValue }) => (
+      <span className="flex items-center justify-between gap-2 text-muted-foreground">
+        <RelativeTime value={getValue()} />
+        <ChevronRightIcon className="size-4 shrink-0 text-input transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+      </span>
+    ),
   }),
 ]);
 
@@ -89,7 +113,7 @@ export function RequestTable({ requests, query }: RequestTableProps) {
   });
 
   return (
-    <table className="w-full table-fixed border-separate border-spacing-0">
+    <Table className="table-fixed">
       <caption className="sr-only">Service requests</caption>
       <colgroup>
         {COLUMN_WIDTHS.map((width, index) => (
@@ -102,25 +126,27 @@ export function RequestTable({ requests, query }: RequestTableProps) {
             {group.headers.map((header) => {
               const direction = header.column.getIsSorted();
               return (
-                <th
+                <TableHead
                   key={header.id}
                   scope="col"
                   aria-sort={
                     direction ? (direction === "asc" ? "ascending" : "descending") : undefined
                   }
-                  className="sticky top-12 z-10 border-b border-line bg-surface p-0 text-left font-medium text-ink-muted first:rounded-tl last:rounded-tr"
+                  className="sticky top-14 z-10 lg:top-0"
                 >
                   <button
                     type="button"
                     onClick={header.column.getToggleSortingHandler()}
-                    className="flex h-9 w-full items-center gap-1 px-2.5 whitespace-nowrap hover:text-ink lg:px-4 focus-visible:-outline-offset-2"
+                    className="group/sort flex h-9 w-full items-center gap-1 px-2.5 whitespace-nowrap hover:text-foreground focus-visible:-outline-offset-2 lg:px-4 in-aria-[sort]:font-semibold in-aria-[sort]:text-foreground"
                   >
                     <table.FlexRender header={header} />
-                    <span aria-hidden className="w-3 text-ink">
-                      {direction && (direction === "asc" ? "↑" : "↓")}
-                    </span>
+                    {!direction && (
+                      <ChevronsUpDownIcon className="size-3.5 opacity-0 transition-opacity group-hover/sort:opacity-100 group-focus-visible/sort:opacity-100" />
+                    )}
+                    {direction === "asc" && <ArrowUpIcon className="size-3.5 text-primary" />}
+                    {direction === "desc" && <ArrowDownIcon className="size-3.5 text-primary" />}
                   </button>
-                </th>
+                </TableHead>
               );
             })}
           </tr>
@@ -129,30 +155,24 @@ export function RequestTable({ requests, query }: RequestTableProps) {
       <tbody>
         {requests
           ? table.getRowModel().rows.map((row) => (
-              <tr key={row.id} className="relative hover:bg-surface-hover">
+              <TableRow key={row.id} className="group relative">
                 {row.getAllCells().map((cell) => (
-                  <td
-                    key={cell.id}
-                    className="h-10 truncate border-b border-line px-2.5 lg:px-4 [tr:last-child>&]:border-b-0"
-                  >
+                  <TableCell key={cell.id}>
                     <table.FlexRender cell={cell} />
-                  </td>
+                  </TableCell>
                 ))}
-              </tr>
+              </TableRow>
             ))
           : Array.from({ length: query.pageSize }, (_, row) => (
-              <tr key={row}>
+              <TableRow key={row}>
                 {columns.map((_, cell) => (
-                  <td
-                    key={cell}
-                    className="h-10 border-b border-line px-2.5 lg:px-4 [tr:last-child>&]:border-b-0"
-                  >
+                  <TableCell key={cell}>
                     <Skeleton className="h-3 w-3/4 align-middle" />
-                  </td>
+                  </TableCell>
                 ))}
-              </tr>
+              </TableRow>
             ))}
       </tbody>
-    </table>
+    </Table>
   );
 }

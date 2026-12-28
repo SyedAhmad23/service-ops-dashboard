@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { RelativeTime } from "@/components/relative-time";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   requestSortFieldSchema,
@@ -9,7 +10,7 @@ import {
   type ServiceRequest,
 } from "@/shared/service-request";
 import { changeListQuery } from "./list-query";
-import { StatusLabel } from "./status-label";
+import { StatusBadge } from "./status-label";
 
 const SORT_NAMES: Record<RequestSortField, string> = {
   id: "Request ID",
@@ -19,6 +20,11 @@ const SORT_NAMES: Record<RequestSortField, string> = {
   createdAt: "Created",
   updatedAt: "Last updated",
 };
+
+const SORT_OPTIONS = requestSortFieldSchema.options.map((field) => ({
+  value: field,
+  label: SORT_NAMES[field],
+}));
 
 /** The phone version of the table: the same information and sorting, stacked. */
 export function RequestCards({
@@ -30,61 +36,57 @@ export function RequestCards({
 }) {
   return (
     <>
-      <div className="flex items-center gap-2 border-b border-line px-4 py-2">
+      <div className="flex items-center gap-2 border-y border-border bg-muted px-4 py-2.5">
         <label
           htmlFor="request-sort"
-          className="sr-only text-ink-muted min-[360px]:not-sr-only"
+          className="sr-only text-muted-foreground min-[360px]:not-sr-only"
         >
           Sort by
         </label>
-        <select
+        <Select
           id="request-sort"
           value={query.sort}
-          onChange={(event) =>
-            changeListQuery({ sort: requestSortFieldSchema.parse(event.target.value) })
-          }
-          className="h-9 min-w-0 flex-1 rounded border border-line-strong bg-surface px-2 text-base"
-        >
-          {requestSortFieldSchema.options.map((field) => (
-            <option key={field} value={field}>
-              {SORT_NAMES[field]}
-            </option>
-          ))}
-        </select>
+          options={SORT_OPTIONS}
+          onChange={(sort) => changeListQuery({ sort })}
+          className="min-w-0 flex-1"
+        />
         <Button
           variant="outline"
-          className="h-9"
           onClick={() => changeListQuery({ order: query.order === "asc" ? "desc" : "asc" })}
         >
           {query.order === "asc" ? "Ascending" : "Descending"}
         </Button>
       </div>
-      <ul className="divide-y divide-line">
+      <ul className="divide-y divide-border border-b border-border">
         {requests
           ? requests.map((request) => (
-              <li key={request.id} className="relative space-y-1 px-4 py-3 active:bg-surface-hover">
+              <li key={request.id} className="relative space-y-1 px-4 py-2.5 active:bg-muted">
                 <div className="flex items-center justify-between">
                   <Link
                     href={`/requests/${request.id}`}
-                    className="font-medium text-accent tabular-nums after:absolute after:inset-0"
+                    className="font-semibold text-primary after:absolute after:inset-0"
                   >
                     {request.id}
                   </Link>
-                  <StatusLabel status={request.status} />
+                  <StatusBadge status={request.status} />
                 </div>
-                <p>{request.customer}</p>
-                <p className="text-ink-muted">Provider: {request.providerName ?? "Not assigned"}</p>
-                <p className="text-ink-muted">
+                <div className="flex justify-between gap-3">
+                  <p className="truncate">{request.customer}</p>
+                  <p className="shrink-0 text-muted-foreground">
+                    <span className="sr-only">Provider: </span>
+                    {request.providerName ?? "Not assigned"}
+                  </p>
+                </div>
+                <p className="text-muted-foreground">
                   Created <RelativeTime value={request.createdAt} />, updated{" "}
                   <RelativeTime value={request.updatedAt} />
                 </p>
               </li>
             ))
           : Array.from({ length: query.pageSize }, (_, row) => (
-              <li key={row} className="flex h-[117px] flex-col justify-between px-4 py-4">
+              <li key={row} className="flex h-[93px] flex-col justify-between px-4 py-4">
                 <Skeleton className="h-3 w-full" />
                 <Skeleton className="h-3 w-1/2" />
-                <Skeleton className="h-3 w-2/3" />
                 <Skeleton className="h-3 w-3/4" />
               </li>
             ))}
