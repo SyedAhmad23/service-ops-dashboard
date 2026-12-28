@@ -34,7 +34,7 @@ export function RequestDetails({ id, role }: { id: string; role: Role }) {
         <h1 ref={headingRef} tabIndex={-1} className="text-lg font-semibold tabular-nums">
           {id}
         </h1>
-        {request && <StatusLabel status={request.status} />}
+        <span role="status">{request && <StatusLabel status={request.status} />}</span>
         <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
           {role === "viewer" ? (
             <p className="text-ink-muted">Read-only access. Only an admin can cancel requests.</p>

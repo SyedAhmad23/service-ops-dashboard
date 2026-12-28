@@ -24,6 +24,14 @@
   --color-status-accepted: #2563b0;
   --color-status-completed: #2c7a4b;
   --color-status-cancelled: #7a8793;
+
+  --animate-live-change: live-change 1.6s ease-out;
+
+  @keyframes live-change {
+    from {
+      background-color: #bfe0de;
+    }
+  }
 }
 
 @layer base {

@@ -1,3 +1,4 @@
+import { Highlight } from "@/components/highlight";
 import { Skeleton } from "@/components/ui/skeleton";
 import { REQUEST_STATUSES, type RequestStatus } from "@/shared/service-request";
 import { toggleStatusFilter } from "./list-query";
@@ -26,7 +27,9 @@ export function StatusCounts({ counts, isLoading, selected }: StatusCountsProps)
         >
           <StatusLabel status={status} />
           <span className="flex h-7 items-center text-xl font-semibold tabular-nums">
-            {isLoading ? <Skeleton className="h-5 w-8" /> : (counts?.[status] ?? "–")}
+            {isLoading && <Skeleton className="h-5 w-8" />}
+            {!isLoading && !counts && "–"}
+            {counts && <Highlight value={counts[status]}>{counts[status]}</Highlight>}
           </span>
         </button>
       ))}

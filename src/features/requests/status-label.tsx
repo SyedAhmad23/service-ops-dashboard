@@ -1,3 +1,4 @@
+import { Highlight } from "@/components/highlight";
 import { cn } from "@/lib/cn";
 import type { RequestStatus } from "@/shared/service-request";
 
@@ -19,7 +20,7 @@ export function StatusLabel({ status }: { status: RequestStatus }) {
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap">
       <span aria-hidden className={cn("size-2 rounded-full", DOT_COLOURS[status])} />
-      {STATUS_NAMES[status]}
+      <Highlight value={status}>{STATUS_NAMES[status]}</Highlight>
     </span>
   );
 }
