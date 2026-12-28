@@ -1,5 +1,13 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
+import { keepNewest } from "@/features/live/live-cache";
 import { ApiRequestError, callApi } from "@/lib/api-client";
+import { requestKeys } from "@/lib/query-keys";
 import {
   requestListResponseSchema,
   serviceRequestSchema,
@@ -9,23 +17,23 @@ import {
 } from "@/shared/service-request";
 import { toSearchParams } from "./list-query";
 
-const requestKeys = {
-  all: ["requests"],
-  list: (query: RequestListQuery) => ["requests", "list", query],
-  details: (id: string) => ["requests", "details", id],
-};
-
 async function fetchRequestList(
+  client: QueryClient,
   query: RequestListQuery,
   signal: AbortSignal,
 ): Promise<RequestListResponse> {
   const response = await callApi(`/api/requests?${toSearchParams(query)}`, { signal });
-  return requestListResponseSchema.parse(await response.json());
+  const list = requestListResponseSchema.parse(await response.json());
+  return { ...list, items: list.items.map((item) => keepNewest(client, item)) };
 }
 
-async function fetchRequest(id: string, signal: AbortSignal): Promise<ServiceRequest> {
+async function fetchRequest(
+  client: QueryClient,
+  id: string,
+  signal: AbortSignal,
+): Promise<ServiceRequest> {
   const response = await callApi(`/api/requests/${encodeURIComponent(id)}`, { signal });
-  return serviceRequestSchema.parse(await response.json());
+  return keepNewest(client, serviceRequestSchema.parse(await response.json()));
 }
 
 async function cancelRequest(id: string): Promise<ServiceRequest> {
@@ -36,7 +44,7 @@ async function cancelRequest(id: string): Promise<ServiceRequest> {
 export function useRequestList(query: RequestListQuery) {
   return useQuery({
     queryKey: requestKeys.list(query),
-    queryFn: ({ signal }) => fetchRequestList(query, signal),
+    queryFn: ({ client, signal }) => fetchRequestList(client, query, signal),
     placeholderData: keepPreviousData,
   });
 }
@@ -44,7 +52,7 @@ export function useRequestList(query: RequestListQuery) {
 export function useRequest(id: string) {
   return useQuery({
     queryKey: requestKeys.details(id),
-    queryFn: ({ signal }) => fetchRequest(id, signal),
+    queryFn: ({ client, signal }) => fetchRequest(client, id, signal),
   });
 }
 
@@ -56,7 +64,7 @@ export function useCancelRequest(id: string) {
   return useMutation({
     mutationFn: () => cancelRequest(id),
     onSuccess: (cancelled) => {
-      queryClient.setQueryData(requestKeys.details(id), cancelled);
+      queryClient.setQueryData(requestKeys.details(id), keepNewest(queryClient, cancelled));
       void refreshRequests();
     },
     onError: (error) => {
