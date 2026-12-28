@@ -49,6 +49,7 @@ export function RequestDetails({ id, role }: { id: string; role: Role }) {
           message="Couldn't load this request. Try again."
           onRetry={() => refetch()}
           isRetrying={isFetching}
+          focusAfterwards={headingRef}
         />
       )}
       {(request || !isError) && <DetailsList request={request} />}
@@ -91,7 +92,7 @@ function Position({ value }: { value: Coordinates }) {
 
 function BackLink() {
   return (
-    <Link href="/" className="inline-block text-accent hover:underline">
+    <Link href="/" className="inline-block py-0.5 text-accent hover:underline">
       Back to requests
     </Link>
   );

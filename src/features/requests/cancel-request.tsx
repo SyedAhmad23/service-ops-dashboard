@@ -40,7 +40,8 @@ export function CancelRequest({ request, focusAfterwards }: CancelRequestProps) 
 
   return (
     <>
-      <p role="status">
+      {/* Always rendered, so screen readers notice new text. Takes no space while empty. */}
+      <p role="status" className="empty:absolute">
         {isSuccess && "Request cancelled."}
         {hasStatusChanged &&
           "This request changed before you could cancel it. The latest details are shown here."}

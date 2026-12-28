@@ -31,7 +31,10 @@ export function RequestCards({
   return (
     <>
       <div className="flex items-center gap-2 border-b border-line px-4 py-2">
-        <label htmlFor="request-sort" className="text-ink-muted">
+        <label
+          htmlFor="request-sort"
+          className="sr-only text-ink-muted min-[360px]:not-sr-only"
+        >
           Sort by
         </label>
         <select

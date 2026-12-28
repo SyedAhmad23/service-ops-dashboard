@@ -37,8 +37,12 @@ it("goes to the return path after a correct sign-in", async () => {
 it("shows the server error and allows another try", async () => {
   await submit(admin.user.email, "wrong");
   expect(await screen.findByRole("alert")).toHaveTextContent("Email or password is incorrect.");
-  expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Sign in" })).toHaveFocus();
   expect(onSignedIn).not.toHaveBeenCalled();
+
+  await userEvent.clear(screen.getByLabelText("Password"));
+  await userEvent.type(screen.getByLabelText("Password"), `${admin.password}{Enter}`);
+  await vi.waitFor(() => expect(onSignedIn).toHaveBeenCalledOnce());
 });
 
 it("explains each invalid field without calling the server", async () => {

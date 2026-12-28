@@ -98,8 +98,11 @@ describe("cancelling a request", () => {
     });
     await userEvent.dblClick(screen.getByRole("button", { name: "Cancel request" }));
 
-    expect(screen.getByRole("button", { name: "Cancelling…" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Keep request" })).toBeDisabled();
+    const sending = screen.getByRole("button", { name: "Cancelling…" });
+    expect(sending).toHaveAttribute("aria-disabled", "true");
+    expect(sending).toHaveFocus();
+    await userEvent.click(sending);
+    await userEvent.click(screen.getByRole("button", { name: "Keep request" }));
     await userEvent.keyboard("{Escape}");
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
     release();
@@ -136,6 +139,7 @@ describe("cancelling a request", () => {
     await userEvent.click(screen.getByRole("button", { name: "Cancel request" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't cancel the request.");
+    expect(screen.getByRole("button", { name: "Try again" })).toHaveFocus();
     expect(getStore().getRequest(id)?.status).toBe("pending");
 
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));

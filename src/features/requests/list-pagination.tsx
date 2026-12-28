@@ -17,27 +17,24 @@ export function ListPagination({
         {first}–{last} of {totalItems}
       </span>
       <span className="flex items-center gap-2">
-        <PageButton label="Previous" target={page - 1} isAvailable={page > 1} />
+        <Button
+          variant="outline"
+          disabled={page <= 1}
+          onClick={() => changeListQuery({ page: page - 1 })}
+        >
+          Previous
+        </Button>
         <span>
           Page {page} of {totalPages}
         </span>
-        <PageButton label="Next" target={page + 1} isAvailable={page < totalPages} />
+        <Button
+          variant="outline"
+          disabled={page >= totalPages}
+          onClick={() => changeListQuery({ page: page + 1 })}
+        >
+          Next
+        </Button>
       </span>
     </nav>
-  );
-}
-
-// aria-disabled rather than disabled, so keyboard focus is not lost on the first and last page.
-function PageButton(props: { label: string; target: number; isAvailable: boolean }) {
-  return (
-    <Button
-      variant="outline"
-      aria-disabled={!props.isAvailable}
-      onClick={() => {
-        if (props.isAvailable) changeListQuery({ page: props.target });
-      }}
-    >
-      {props.label}
-    </Button>
   );
 }

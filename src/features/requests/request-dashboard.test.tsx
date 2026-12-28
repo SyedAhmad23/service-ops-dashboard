@@ -61,6 +61,7 @@ describe("RequestDashboard", () => {
     await screen.findByRole("table");
     expect(await loadedLink("REQ-1048")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Requests" })).toHaveFocus();
   });
 
   it("filters from a status count, goes back to page 1 and keeps the counts", async () => {

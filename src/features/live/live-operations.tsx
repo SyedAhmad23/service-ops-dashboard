@@ -21,6 +21,7 @@ export function LiveOperations() {
   const { data, isError, isFetching, refetch } = useProviders();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const mapRef = useRef<LeafletMap>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const providers = data?.items;
 
   function selectFromList(provider: Provider) {
@@ -31,13 +32,16 @@ export function LiveOperations() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-lg font-semibold">Live operations</h1>
+      <h1 ref={headingRef} tabIndex={-1} className="text-lg font-semibold">
+        Live operations
+      </h1>
 
       {isError && (
         <ErrorNotice
           message="Couldn't load providers. Try again."
           onRetry={() => refetch()}
           isRetrying={isFetching}
+          focusAfterwards={headingRef}
         />
       )}
 

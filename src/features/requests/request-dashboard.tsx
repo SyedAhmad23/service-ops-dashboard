@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { useRef } from "react";
 import { ErrorNotice } from "@/components/error-notice";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -14,20 +15,34 @@ import { RequestTable } from "./request-table";
 import { StatusCounts } from "./status-counts";
 
 export function RequestDashboard() {
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const query = readListQuery(useSearchParams());
   const { data, isPending, isError, isFetching, isPlaceholderData, refetch } =
     useRequestList(query);
   const isFiltered = query.search !== "" || query.status !== undefined;
 
+  // The buttons that call these disappear afterwards, so focus moves to the heading.
+  function clearAll() {
+    clearFilters();
+    headingRef.current?.focus();
+  }
+
+  function goToFirstPage() {
+    changeListQuery({ page: 1 });
+    headingRef.current?.focus();
+  }
+
   return (
     <div className="space-y-4">
-      <h1 className="text-lg font-semibold">Requests</h1>
+      <h1 ref={headingRef} tabIndex={-1} className="text-lg font-semibold">
+        Requests
+      </h1>
       <StatusCounts counts={data?.counts} isLoading={isPending} selected={query.status} />
 
       <div className="flex flex-wrap items-center gap-3">
         <RequestSearch search={query.search} />
         {isFiltered && (
-          <Button variant="ghost" onClick={clearFilters}>
+          <Button variant="ghost" onClick={clearAll} className="-ml-3 sm:ml-0">
             Clear filters
           </Button>
         )}
@@ -41,6 +56,7 @@ export function RequestDashboard() {
           message="Couldn't load requests. Try again."
           onRetry={() => refetch()}
           isRetrying={isFetching}
+          focusAfterwards={headingRef}
         />
       )}
 
@@ -61,13 +77,21 @@ export function RequestDashboard() {
         </div>
       )}
 
-      {data?.items.length === 0 && <EmptyList data={data} />}
+      {data?.items.length === 0 && (
+        <EmptyList data={data} onClearFilters={clearAll} onGoToFirstPage={goToFirstPage} />
+      )}
       {data && data.items.length > 0 && <ListPagination pagination={data.pagination} />}
     </div>
   );
 }
 
-function EmptyList({ data }: { data: RequestListResponse }) {
+type EmptyListProps = {
+  data: RequestListResponse;
+  onClearFilters: () => void;
+  onGoToFirstPage: () => void;
+};
+
+function EmptyList({ data, onClearFilters, onGoToFirstPage }: EmptyListProps) {
   const hasRequests = Object.values(data.counts).some((count) => count > 0);
   const isPastLastPage = data.pagination.totalItems > 0;
 
@@ -76,14 +100,14 @@ function EmptyList({ data }: { data: RequestListResponse }) {
       {isPastLastPage ? (
         <>
           <p>There is nothing on this page.</p>
-          <Button variant="outline" onClick={() => changeListQuery({ page: 1 })}>
+          <Button variant="outline" onClick={onGoToFirstPage}>
             Go to page 1
           </Button>
         </>
       ) : hasRequests ? (
         <>
           <p>No requests match your search or filter.</p>
-          <Button variant="outline" onClick={clearFilters}>
+          <Button variant="outline" onClick={onClearFilters}>
             Clear filters
           </Button>
         </>
