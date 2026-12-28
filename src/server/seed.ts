@@ -7,7 +7,7 @@ const RANDOM_SEED = 1001;
 const FIRST_REQUEST_NUMBER = 1001;
 const MINUTES_BETWEEN_REQUESTS = 25;
 
-const DUBAI_AREAS: Coordinates[] = [
+export const DUBAI_AREAS: Coordinates[] = [
   { lat: 25.185, lng: 55.272 },
   { lat: 25.197, lng: 55.279 },
   { lat: 25.106, lng: 55.2 },
