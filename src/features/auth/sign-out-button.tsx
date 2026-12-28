@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import { LogOutIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { signOut } from "./api";
 
@@ -14,12 +15,19 @@ export function SignOutButton() {
   return (
     <>
       {isError && (
-        <span role="alert" className="text-danger">
+        <span role="alert" className="text-xs text-signal-offline">
           Couldn&apos;t sign out. Try again.
         </span>
       )}
-      <Button variant="ghost" disabled={isPending || isSuccess} onClick={() => mutate()}>
-        Sign out
+      <Button
+        variant="ghost"
+        title="Sign out"
+        disabled={isPending || isSuccess}
+        onClick={() => mutate()}
+        className="w-9 px-0 text-sidebar-muted outline-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
+      >
+        <LogOutIcon />
+        <span className="sr-only">Sign out</span>
       </Button>
     </>
   );
