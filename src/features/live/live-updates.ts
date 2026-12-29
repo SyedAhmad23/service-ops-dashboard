@@ -24,10 +24,11 @@ export function startLiveUpdates(
     onEvent: (event) => {
       const isAccepted = applyLiveEvent(client, event);
       if (!isAccepted || event.type !== "request.updated") return;
-      // Only the API knows which rows match the filters now, and the new counts.
+      // Only the API knows which rows match the filters now, the new counts and the report.
       clearTimeout(listRefetchTimer);
       listRefetchTimer = setTimeout(() => {
         void client.invalidateQueries({ queryKey: requestKeys.lists });
+        void client.invalidateQueries({ queryKey: requestKeys.report });
       }, LIST_REFETCH_DELAY_MS);
     },
     // Going through the query client means a 401 is handled like any other expired session.

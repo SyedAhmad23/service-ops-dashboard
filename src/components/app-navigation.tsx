@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardListIcon, MapPinnedIcon, PinIcon, PinOffIcon } from "lucide-react";
+import { ChartColumnIcon, ClipboardListIcon, MapPinnedIcon, PinIcon, PinOffIcon } from "lucide-react";
 import { useState } from "react";
 import { Brand } from "@/components/brand";
 import { NavLink } from "@/components/nav-link";
@@ -55,6 +55,10 @@ export function AppNavigation({ user, isInitiallyPinned }: AppNavigationProps) {
           <NavLink href="/live">
             <MapPinnedIcon />
             Live operations
+          </NavLink>
+          <NavLink href="/reports">
+            <ChartColumnIcon />
+            Reports
           </NavLink>
         </nav>
         <div className="ml-auto flex items-center gap-3 lg:mt-auto lg:ml-0 lg:flex-col lg:items-stretch lg:gap-4">

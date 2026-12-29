@@ -19,6 +19,14 @@ async function expectAccessible(page: Page) {
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow, `sideways scroll at ${size.width}px`).toBeLessThanOrEqual(0);
+
+    // From 1024px on, the closed sidebar shows only icons and cuts the labels on purpose.
+    if (size.width >= 1024) continue;
+    const cutLinks = await page
+      .getByRole("navigation")
+      .getByRole("link")
+      .evaluateAll((links) => links.filter((link) => link.scrollWidth > link.clientWidth).length);
+    expect(cutLinks, `cut menu links at ${size.width}px`).toBe(0);
   }
 }
 
@@ -55,6 +63,13 @@ test("live operations, even when the map tiles fail", async ({ page }) => {
   await page.goto("/live");
   await expect(page.getByText("The map background didn't load.")).toBeVisible();
   await expect(page.locator(".leaflet-marker-icon")).toHaveCount(6);
+  await expectAccessible(page);
+});
+
+test("reports", async ({ page }) => {
+  await signIn(page, "viewer");
+  await page.getByRole("link", { name: "Reports" }).click();
+  await expect(page.getByRole("list", { name: "Jobs by provider" })).toBeVisible();
   await expectAccessible(page);
 });
 

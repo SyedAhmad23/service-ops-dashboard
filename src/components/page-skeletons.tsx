@@ -69,6 +69,37 @@ export function LiveSkeleton() {
   );
 }
 
+export function ReportsSkeleton() {
+  return (
+    <div className="space-y-5">
+      <LoadingNote />
+      <Skeleton className="block h-8 w-28" />
+      <ReportCardsSkeleton />
+    </div>
+  );
+}
+
+export function ReportCardsSkeleton() {
+  return (
+    <div className="grid items-start gap-5 lg:grid-cols-2">
+      {[4, 6].map((rowCount) => (
+        <Card key={rowCount} className="p-5">
+          <Skeleton className="block h-5 w-44" />
+          <Skeleton className="mt-2 block h-4 w-64 max-w-full" />
+          <div className="mt-6 space-y-5">
+            {Array.from({ length: rowCount }, (_, index) => (
+              <div key={index} className="space-y-2">
+                <Skeleton className="block h-4 w-32" />
+                <Skeleton className="block h-2.5 w-full" />
+              </div>
+            ))}
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
 function LoadingNote() {
   return (
     <p role="status" className="sr-only">

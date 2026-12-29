@@ -5,6 +5,7 @@ export const requestKeys = {
   lists: ["requests", "list"],
   list: (query: RequestListQuery) => ["requests", "list", query],
   details: (id: string) => ["requests", "details", id],
+  report: ["requests", "report"],
 };
 
 export const providerKeys = { all: ["providers"] };

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { GET as listProviders } from "@/app/api/providers/route";
+import { GET as getReport } from "@/app/api/reports/route";
 import { getStore } from "@/server/store";
 import { providerListResponseSchema } from "@/shared/provider";
 import { requestListResponseSchema, type RequestStatus } from "@/shared/service-request";
@@ -171,10 +172,11 @@ describe("without a session", () => {
       getDetails(getRequest(`/api/requests/${id}`), params(id)),
       listProviders(getRequest("/api/providers")),
       exportCsv(getRequest("/api/requests/export")),
+      getReport(getRequest("/api/reports")),
       cancelRequest(id, {}),
     ]);
 
-    expect(responses.map((r) => r.status)).toEqual([401, 401, 401, 401, 401]);
+    expect(responses.map((r) => r.status)).toEqual([401, 401, 401, 401, 401, 401]);
     expect(getStore().getRequest(id)?.status).toBe("pending");
   });
 });
