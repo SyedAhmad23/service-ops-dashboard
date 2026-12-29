@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      # Also makes the production build.
+      - run: npm run test:e2e
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t service-ops-dashboard .
+      - run: docker run -d --name app -p 3000:3000 service-ops-dashboard
+      - name: Wait until the container is healthy
+        run: timeout 60 sh -c 'until [ "$(docker inspect -f "{{.State.Health.Status}}" app)" = healthy ]; do sleep 1; done'
+      - name: Sign in and read the requests
+        run: |
+          curl --fail -sS -c cookies -H 'Origin: http://localhost:3000' -H 'Content-Type: application/json' \
+            -d '{"email":"viewer@example.com","password":"viewer-demo"}' http://localhost:3000/api/auth/login
+          session=$(awk '/ops_session/ { print $NF }' cookies)
+          curl --fail -sS -H "Cookie: ops_session=$session" http://localhost:3000/api/requests | grep -q REQ-1048
+      - if: failure()
+        run: docker logs app
