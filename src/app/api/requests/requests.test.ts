@@ -6,6 +6,7 @@ import { requestListResponseSchema, type RequestStatus } from "@/shared/service-
 import { getRequest, postRequest, resetServer, signInAs } from "@/test/api";
 import { POST as cancel } from "./[id]/cancel/route";
 import { GET as getDetails } from "./[id]/route";
+import { GET as exportCsv } from "./export/route";
 import { GET as list } from "./route";
 
 const params = (id: string) => ({ params: Promise.resolve({ id }) });
@@ -55,6 +56,27 @@ describe("GET /api/requests", () => {
 
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({ error: { code: "INVALID_INPUT" } });
+  });
+});
+
+describe("GET /api/requests/export", () => {
+  const exportWith = (query: string) =>
+    exportCsv(getRequest(`/api/requests/export?${query}`, { sessionId: signInAs("viewer") }));
+
+  it("returns every match in order as a CSV file, whatever the page is", async () => {
+    const response = await exportWith("status=pending&sort=id&order=asc&page=2&pageSize=5");
+    const lines = (await response.text()).trimEnd().split("\r\n");
+    const ids = lines.slice(1).map((line) => line.split(",")[0]);
+
+    expect(response.headers.get("content-type")).toBe("text/csv; charset=utf-8");
+    expect(response.headers.get("content-disposition")).toContain("attachment");
+    expect(ids).toHaveLength(16);
+    expect(ids).toEqual([...ids].sort());
+    expect(lines.slice(1).every((line) => line.includes(",pending,"))).toBe(true);
+  });
+
+  it("rejects a sort field that is not on the list", async () => {
+    expect((await exportWith("sort=version")).status).toBe(400);
   });
 });
 
@@ -148,10 +170,11 @@ describe("without a session", () => {
       list(getRequest("/api/requests")),
       getDetails(getRequest(`/api/requests/${id}`), params(id)),
       listProviders(getRequest("/api/providers")),
+      exportCsv(getRequest("/api/requests/export")),
       cancelRequest(id, {}),
     ]);
 
-    expect(responses.map((r) => r.status)).toEqual([401, 401, 401, 401]);
+    expect(responses.map((r) => r.status)).toEqual([401, 401, 401, 401, 401]);
     expect(getStore().getRequest(id)?.status).toBe("pending");
   });
 });

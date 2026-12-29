@@ -39,6 +39,8 @@ export const requestListQuerySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
 });
 
+export const requestExportQuerySchema = requestListQuerySchema.omit({ page: true, pageSize: true });
+
 export const requestListResponseSchema = z.object({
   items: z.array(serviceRequestSchema),
   pagination: z.object({

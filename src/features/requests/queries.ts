@@ -41,6 +41,11 @@ async function cancelRequest(id: string): Promise<ServiceRequest> {
   return serviceRequestSchema.parse(await response.json());
 }
 
+async function exportRequests(query: RequestListQuery): Promise<Blob> {
+  const response = await callApi(`/api/requests/export?${toSearchParams(query)}`);
+  return response.blob();
+}
+
 export function useRequestList(query: RequestListQuery) {
   return useQuery({
     queryKey: requestKeys.list(query),
@@ -71,6 +76,10 @@ export function useCancelRequest(id: string) {
       if (isNoLongerPending(error)) void refreshRequests();
     },
   });
+}
+
+export function useExportRequests() {
+  return useMutation({ mutationFn: exportRequests });
 }
 
 export function isNoLongerPending(error: Error | null): boolean {

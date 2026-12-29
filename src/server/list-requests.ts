@@ -10,11 +10,7 @@ export function listRequests(
   requests: ServiceRequest[],
   query: RequestListQuery,
 ): RequestListResponse {
-  const matches = requests
-    .filter((request) => !query.status || request.status === query.status)
-    .filter((request) => matchesSearch(request, query.search))
-    .sort((a, b) => compareRequests(a, b, query));
-
+  const matches = findRequests(requests, query);
   const start = (query.page - 1) * query.pageSize;
 
   return {
@@ -29,6 +25,17 @@ export function listRequests(
   };
 }
 
+/** Every request that matches the filters, in order, without paging. */
+export function findRequests(
+  requests: ServiceRequest[],
+  query: Omit<RequestListQuery, "page" | "pageSize">,
+): ServiceRequest[] {
+  return requests
+    .filter((request) => !query.status || request.status === query.status)
+    .filter((request) => matchesSearch(request, query.search))
+    .sort((a, b) => compareRequests(a, b, query));
+}
+
 function matchesSearch(request: ServiceRequest, search: string): boolean {
   const term = search.toLowerCase();
   return [request.id, request.customer, request.providerName ?? ""].some((value) =>
@@ -39,7 +46,7 @@ function matchesSearch(request: ServiceRequest, search: string): boolean {
 function compareRequests(
   a: ServiceRequest,
   b: ServiceRequest,
-  { sort, order }: RequestListQuery,
+  { sort, order }: Pick<RequestListQuery, "sort" | "order">,
 ): number {
   const direction = order === "asc" ? 1 : -1;
   // Equal values fall back to the ID, so rows never swap between pages.

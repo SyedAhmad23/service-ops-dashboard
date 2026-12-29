@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GET as exportRoute } from "@/app/api/requests/export/route";
 import { GET as listRoute } from "@/app/api/requests/route";
 import { createQueryClient } from "@/lib/query-client";
 import { deleteSession } from "@/server/sessions";
@@ -163,6 +164,26 @@ describe("RequestDashboard", () => {
     vi.spyOn(getStore(), "listRequests").mockReturnValue([]);
     renderDashboard();
     expect(await screen.findByText("There are no requests yet.")).toBeInTheDocument();
+  });
+
+  it("exports every match of the current filter, and says when that fails", async () => {
+    const createObjectURL = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:csv");
+    vi.spyOn(URL, "revokeObjectURL").mockReturnValue();
+    const download = vi.spyOn(HTMLAnchorElement.prototype, "click").mockReturnValue();
+    renderDashboard("/?status=accepted&page=1");
+    await waitFor(() => expect(tableRows()).toHaveLength(8));
+
+    fetchMock.mockImplementation(async () => new Response("broken", { status: 500 }));
+    await userEvent.click(screen.getByRole("button", { name: "Export CSV" }));
+    expect(await screen.findByText("Couldn't export requests. Try again.")).toBeInTheDocument();
+    expect(download).not.toHaveBeenCalled();
+
+    fetchMock.mockImplementation((path) => exportRoute(getRequest(path, { sessionId })));
+    await userEvent.click(screen.getByRole("button", { name: "Export CSV" }));
+    await waitFor(() => expect(download).toHaveBeenCalledOnce());
+    expect(fetchMock).toHaveBeenLastCalledWith("/api/requests/export?status=accepted", undefined);
+    expect(createObjectURL).toHaveBeenCalledOnce();
+    expect(screen.queryByText("Couldn't export requests. Try again.")).not.toBeInTheDocument();
   });
 
   it("clears the data and reports the expiry when the session ends", async () => {

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
 import type { RequestListResponse } from "@/shared/service-request";
+import { ExportButton } from "./export-button";
 import { ListPagination } from "./list-pagination";
 import { changeListQuery, clearFilters, readListQuery } from "./list-query";
 import { useRequestList } from "./queries";
@@ -64,6 +65,7 @@ export function RequestDashboard() {
               !isPlaceholderData &&
               `${data.pagination.totalItems} ${data.pagination.totalItems === 1 ? "request" : "requests"}`}
           </p>
+          <ExportButton query={query} isListEmpty={data?.pagination.totalItems === 0} />
         </div>
 
         {(isPending || (data && data.items.length > 0)) && (
