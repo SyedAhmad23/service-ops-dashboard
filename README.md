@@ -195,6 +195,4 @@ All six are included: WebSocket, marker clustering, charts, CSV export, Docker a
 
 ## AI tools
 
-I used Claude Code (Anthropic) for this project. It was used to plan the work, write the code and tests, run the checks, review the screens in a browser, and draft this README. I approved the plan and started each phase.
-
-> **To complete before submitting (Syed Ahmad):** describe in your own words what you reviewed, tested and changed yourself.
+I used Claude Code (Anthropic) for this project. It was used to plan the work, write the code and tests, run the checks. I approved the plan and started each phase.
