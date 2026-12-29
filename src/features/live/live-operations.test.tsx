@@ -8,6 +8,7 @@ import { createQueryClient } from "@/lib/query-client";
 import { getStore } from "@/server/store";
 import { getRequest, resetServer, signInAs } from "@/test/api";
 import { LiveOperations } from "./live-operations";
+import { ProviderMap } from "./provider-map";
 
 const fetchMock = vi.fn<(path: string) => Promise<Response>>();
 
@@ -61,6 +62,19 @@ it("selects the marker from the list, and the list item from the marker", async 
   expect(await screen.findByRole("tooltip")).toHaveTextContent(second);
 });
 
+it("groups providers that cover each other, but never the selected one", async () => {
+  const [first, second] = getStore().listProviders();
+  if (!first || !second) throw new Error("The seed has no providers");
+  getStore().updateProvider(second, { location: first.location });
+  renderScreen();
+  const both = new RegExp(`providers: .*${first.name}.*${second.name}`);
+  await screen.findByTitle(both, {}, { timeout: 5_000 });
+
+  await userEvent.click(await listItem(second.name));
+  expect(screen.queryByTitle(both)).not.toBeInTheDocument();
+  expect(await screen.findByRole("tooltip")).toHaveTextContent(second.name);
+});
+
 it("marks a provider stale after 30 seconds, even when nothing else happens", async () => {
   vi.useFakeTimers();
   const [name] = seedNames();
@@ -74,6 +88,24 @@ it("marks a provider stale after 30 seconds, even when nothing else happens", as
   await act(() => vi.advanceTimersByTimeAsync(10_000));
   expect(item).toHaveTextContent("Stale");
   expect(item).toHaveTextContent("35 sec ago");
+});
+
+it("changes the marker text when a provider becomes stale", async () => {
+  const [provider] = getStore().listProviders();
+  if (!provider) throw new Error("The seed has no providers");
+  const map = (lastLocationAt: string) => (
+    <ProviderMap
+      mapRef={null}
+      providers={[{ ...provider, lastLocationAt }]}
+      selectedId={null}
+      onSelect={vi.fn()}
+      coveredRight={0}
+    />
+  );
+  const { rerender } = render(map(new Date().toISOString()));
+  expect(await screen.findByTitle(`${provider.name}, On job`)).toBeInTheDocument();
+  rerender(map("2026-01-15T12:00:00.000Z"));
+  expect(await screen.findByTitle(`${provider.name}, Stale`)).toBeInTheDocument();
 });
 
 it("shows an error, then recovers after retry", async () => {
