@@ -17,17 +17,16 @@ import type { ConnectionState } from "./event-stream";
 import { startLiveUpdates } from "./live-updates";
 import { useProviders } from "./queries";
 
-/** Stands in for the browser's EventSource, connected straight to the server's store. */
-class FakeEventSource {
-  static opened: FakeEventSource[] = [];
+/** Stands in for the browser's connections, wired straight to the server's store. */
+class FakeConnection {
+  static opened: FakeConnection[] = [];
   onopen?: () => void;
   onmessage?: (message: { data: string }) => void;
-  onerror?: () => void;
   isClosed = false;
   private readonly unsubscribe = getStore().subscribe((event) => this.send(event));
 
-  constructor(readonly url: string) {
-    FakeEventSource.opened.push(this);
+  constructor(readonly url: string | URL) {
+    FakeConnection.opened.push(this);
   }
   send(event: LiveEvent) {
     if (!this.isClosed) this.onmessage?.({ data: JSON.stringify(event) });
@@ -35,6 +34,23 @@ class FakeEventSource {
   close() {
     this.isClosed = true;
     this.unsubscribe();
+  }
+}
+class FakeEventSource extends FakeConnection {
+  onerror?: () => void;
+  fail() {
+    this.onerror?.();
+  }
+}
+class FakeWebSocket extends FakeConnection {
+  onclose?: () => void;
+  fail() {
+    this.onclose?.();
+  }
+  override close() {
+    super.close();
+    // A real WebSocket reports its own close too, a moment later.
+    queueMicrotask(() => this.onclose?.());
   }
 }
 
@@ -67,10 +83,12 @@ const callsTo = (start: string) =>
 
 const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
-function latestSource(): FakeEventSource {
-  const source = FakeEventSource.opened.at(-1);
-  if (!source) throw new Error("No event stream was opened");
-  return source;
+function latest(): FakeWebSocket | FakeEventSource {
+  const connection = FakeConnection.opened.at(-1);
+  if (connection instanceof FakeWebSocket || connection instanceof FakeEventSource) {
+    return connection;
+  }
+  throw new Error("No connection was opened");
 }
 
 function changeStatus(status: RequestStatus) {
@@ -93,12 +111,12 @@ function renderScreens() {
 
 async function connect() {
   stop = startLiveUpdates(client, onStateChange);
-  act(() => latestSource().onopen?.());
+  act(() => latest().onopen?.());
   await advance(0);
 }
 
 async function failStream() {
-  act(() => latestSource().onerror?.());
+  act(() => latest().fail());
   await advance(0);
 }
 
@@ -106,12 +124,13 @@ beforeEach(() => {
   vi.useFakeTimers();
   resetServer();
   sessionId = signInAs("viewer");
-  FakeEventSource.opened = [];
+  FakeConnection.opened = [];
   onSessionExpired.mockReset();
   onStateChange.mockReset();
   fetchMock.mockReset().mockImplementation(callRoute);
   vi.stubGlobal("fetch", fetchMock);
   vi.stubGlobal("EventSource", FakeEventSource);
+  vi.stubGlobal("WebSocket", FakeWebSocket);
   client = createQueryClient(onSessionExpired);
 });
 
@@ -208,8 +227,8 @@ describe("the connection", () => {
     expect(screens.current.details.data?.status).toBe("pending");
 
     await advance(1_000);
-    expect(FakeEventSource.opened).toHaveLength(2);
-    act(() => latestSource().onopen?.());
+    expect(FakeConnection.opened).toHaveLength(2);
+    act(() => latest().onopen?.());
     await advance(0);
 
     expect(onStateChange).toHaveBeenLastCalledWith("live");
@@ -218,15 +237,41 @@ describe("the connection", () => {
     expect(screens.current.providers.data?.items[0]?.location).toEqual({ lat: 25, lng: 55 });
   });
 
+  it("uses a WebSocket, and keeps using it after a drop", async () => {
+    await connect();
+    expect(latest()).toBeInstanceOf(FakeWebSocket);
+    expect(String(latest().url)).toBe("ws://localhost:3000/api/events/socket");
+    await failStream();
+    await advance(1_000);
+    expect(FakeConnection.opened).toHaveLength(2);
+    expect(latest()).toBeInstanceOf(FakeWebSocket);
+  });
+
+  it("changes to Server-Sent Events when a WebSocket can't open", async () => {
+    const screens = renderScreens();
+    stop = startLiveUpdates(client, onStateChange);
+    await failStream();
+    await advance(1_000);
+    expect(latest()).toBeInstanceOf(FakeEventSource);
+    expect(latest().url).toBe("/api/events");
+
+    act(() => latest().onopen?.());
+    await advance(0);
+    changeStatus("accepted");
+    await advance(0);
+    expect(onStateChange).toHaveBeenLastCalledWith("live");
+    expect(screens.current.details.data?.status).toBe("accepted");
+  });
+
   it("waits longer after each failed attempt", async () => {
     await connect();
     await failStream();
     await advance(1_000);
     await failStream();
     await advance(1_000);
-    expect(FakeEventSource.opened).toHaveLength(2);
+    expect(FakeConnection.opened).toHaveLength(2);
     await advance(1_000);
-    expect(FakeEventSource.opened).toHaveLength(3);
+    expect(FakeConnection.opened).toHaveLength(3);
   });
 
   it("reports an expired session and stops trying", async () => {
@@ -236,18 +281,18 @@ describe("the connection", () => {
     await advance(60_000);
 
     expect(onSessionExpired).toHaveBeenCalledOnce();
-    expect(FakeEventSource.opened).toHaveLength(1);
+    expect(FakeConnection.opened).toHaveLength(1);
   });
 
   it("shows Offline when the server can't be reached, then recovers", async () => {
     await connect();
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
-    act(() => latestSource().onerror?.());
+    act(() => latest().fail());
     await advance(1_500);
     expect(onStateChange).toHaveBeenLastCalledWith("offline");
 
     await advance(1_000);
-    act(() => latestSource().onopen?.());
+    act(() => latest().onopen?.());
     expect(onStateChange).toHaveBeenLastCalledWith("live");
   });
 
@@ -255,10 +300,10 @@ describe("the connection", () => {
     await connect();
     act(() => void window.dispatchEvent(new Event("offline")));
     expect(onStateChange).toHaveBeenLastCalledWith("offline");
-    expect(latestSource().isClosed).toBe(true);
+    expect(latest().isClosed).toBe(true);
 
     act(() => void window.dispatchEvent(new Event("online")));
-    expect(FakeEventSource.opened).toHaveLength(2);
+    expect(FakeConnection.opened).toHaveLength(2);
   });
 
   it("closes for good when the screen goes away", async () => {
@@ -266,7 +311,7 @@ describe("the connection", () => {
     stop();
     window.dispatchEvent(new Event("online"));
     await advance(60_000);
-    expect(latestSource().isClosed).toBe(true);
-    expect(FakeEventSource.opened).toHaveLength(1);
+    expect(latest().isClosed).toBe(true);
+    expect(FakeConnection.opened).toHaveLength(1);
   });
 });

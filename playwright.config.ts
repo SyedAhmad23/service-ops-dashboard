@@ -9,9 +9,9 @@ export default defineConfig({
   forbidOnly: true,
   use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
   webServer: {
-    command: `npm run build && npm run start -- -p ${PORT}`,
+    command: "npm run build && npm start",
     url: `http://localhost:${PORT}/sign-in`,
-    env: { SIMULATOR: "off" },
+    env: { PORT: String(PORT), SIMULATOR: "off" },
     // Always a new server, so every run starts with fresh data.
     reuseExistingServer: false,
     timeout: 180_000,

@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Loaded by Node.js as it is, because it looks for optional native add-ons that a bundle breaks.
+  serverExternalPackages: ["ws"],
   headers: async () => [
     {
       source: "/:path*",
