@@ -45,6 +45,8 @@
   --color-cancelled: #8a8a94;
   --color-cancelled-soft: #eeeef0;
   --color-cancelled-foreground: #505058;
+  /* Completed work in the reports. Neutral, so that open work stands out. */
+  --color-finished: #3f3f46;
 
   /* Connection states sit on the dark navigation, so they are lighter. */
   --color-signal-live: #45d093;

@@ -69,7 +69,7 @@ test("live operations, even when the map tiles fail", async ({ page }) => {
 test("reports", async ({ page }) => {
   await signIn(page, "viewer");
   await page.getByRole("link", { name: "Reports" }).click();
-  await expect(page.getByRole("list", { name: "Jobs by provider" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Jobs by provider" })).toBeVisible();
   await expectAccessible(page);
 });
 

@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/cn";
 
 // Shown by each page's loading.tsx while the server prepares the page. They have the same sizes as
 // the real screens, so nothing moves when the content arrives.
@@ -74,30 +75,70 @@ export function ReportsSkeleton() {
     <div className="space-y-5">
       <LoadingNote />
       <Skeleton className="block h-8 w-28" />
-      <ReportCardsSkeleton />
+      <ReportContentSkeleton />
     </div>
   );
 }
 
-export function ReportCardsSkeleton() {
+// The column heights are in percent.
+const CHART_COLUMNS = [45, 70, 60, 80, 65, 85, 55, 75, 90, 70, 80, 60];
+
+export function ReportContentSkeleton() {
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-2">
-      {[4, 6].map((rowCount) => (
-        <Card key={rowCount} className="p-5">
-          <Skeleton className="block h-5 w-44" />
-          <Skeleton className="mt-2 block h-4 w-64 max-w-full" />
-          <div className="mt-6 space-y-5">
-            {Array.from({ length: rowCount }, (_, index) => (
-              <div key={index} className="space-y-2">
-                <Skeleton className="block h-4 w-32" />
-                <Skeleton className="block h-2.5 w-full" />
+    <>
+      <Card className="grid grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div key={index} className="h-[7.0625rem] space-y-3 px-5 py-4">
+            <Skeleton className="block h-4 w-24" />
+            <Skeleton className="block h-6 w-28 max-w-full" />
+            <Skeleton className="block h-3 w-20" />
+          </div>
+        ))}
+      </Card>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <Card>
+          <CardTitleSkeleton />
+          <div className="mx-5 flex h-72 items-end justify-around border-b border-border">
+            {CHART_COLUMNS.map((height, index) => (
+              <div key={index} style={{ height: `${height}%` }} className="w-3/5 max-w-7 px-px">
+                <Skeleton className="block size-full rounded-b-none" />
               </div>
             ))}
           </div>
         </Card>
-      ))}
+        <Card>
+          <CardTitleSkeleton />
+          <SkeletonRows count={5} className="h-14" />
+          <SkeletonRows count={1} className="h-12" />
+        </Card>
+      </div>
+      <Card>
+        <CardTitleSkeleton />
+        <SkeletonRows count={7} className="h-12" />
+      </Card>
+    </>
+  );
+}
+
+function CardTitleSkeleton() {
+  return (
+    <div className="h-[4.875rem] space-y-2.5 px-5 pt-5">
+      <Skeleton className="block h-4 w-48 max-w-full" />
+      <Skeleton className="block h-3 w-36" />
     </div>
   );
+}
+
+function SkeletonRows({ count, className }: { count: number; className: string }) {
+  return Array.from({ length: count }, (_, index) => (
+    <div
+      key={index}
+      className={cn("flex items-center justify-between border-t border-border px-5", className)}
+    >
+      <Skeleton className="h-3 w-28" />
+      <Skeleton className="h-3 w-16" />
+    </div>
+  ));
 }
 
 function LoadingNote() {

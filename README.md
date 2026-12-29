@@ -85,7 +85,7 @@ GitHub Actions runs all of these on every push to `main` and on pull requests. I
 - **Request details:** sign in as admin and open a Pending request to cancel it.
 - **Export CSV:** downloads every request that matches the current filters, not only the visible page.
 - **Live operations:** one provider, Yusuf Aydin, stops reporting on purpose. After 30 seconds it is marked Stale. Zoom out to see providers join into a group, and click the group to zoom back in.
-- **Reports:** how long Pending requests have waited, and the jobs of each provider. Both update live.
+- **Reports:** waiting and completion times, requests created in the last 24 hours, the longest-waiting requests, and the jobs of each provider. It updates live.
 - **Live changes:** a request changes status about every 15 seconds. This stops after about 7 minutes, when only the last 6 Pending requests are left. Restart the server to begin again.
 
 ## Folders
@@ -118,7 +118,7 @@ admin cancel┘     └─────> /api/requests, /api/providers ───�
 - **The URL holds the list state,** so refresh, Back and shared links work.
 - **WebSocket first, Server-Sent Events as the fallback.** Both send the same events from the same code ([`live-feed.ts`](src/server/live-feed.ts)). SSE alone would be enough, because updates only go from server to browser. The WebSocket is used first because open tabs then don't use up the browser's limit of about 6 HTTP/1.1 connections to one site. Some proxies block WebSockets, so if one can't open, the browser changes to SSE.
 - **A small custom server.** Next.js route handlers can't accept a WebSocket, so [`server.mjs`](server.mjs) runs Next.js and takes over that one address.
-- **Charts and map groups are our own code.** The charts are plain HTML bars with every number written next to them. Grouping 6 providers takes about 20 lines ([`group-nearby.ts`](src/features/live/group-nearby.ts)), so a library was not worth it.
+- **Charts and map groups are our own code.** The chart is plain HTML that works with a mouse and with the arrow keys, and screen readers get every number as text. Grouping 6 providers takes about 20 lines ([`group-nearby.ts`](src/features/live/group-nearby.ts)), so a library was not worth it.
 
 Main libraries: Next.js, React, TanStack Query and Table, Zod, Tailwind CSS, shadcn/ui components on Radix, Lucide icons (the icon set shadcn/ui uses), Leaflet with react-leaflet, ws for the WebSocket server, and IBM Plex Sans as a bundled font.
 

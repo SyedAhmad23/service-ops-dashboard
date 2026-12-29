@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GET as reportsRoute } from "@/app/api/reports/route";
@@ -20,8 +20,8 @@ function renderReports() {
     </QueryClientProvider>,
   );
 }
-const rows = async (name: string) =>
-  within(await screen.findByRole("list", { name })).getAllByRole("listitem");
+const providerRows = async () =>
+  within(await screen.findByRole("table", { name: "Jobs by provider" })).getAllByRole("row").slice(1);
 
 beforeEach(() => {
   resetServer();
@@ -30,16 +30,36 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-it("shows the numbers of both charts as text", async () => {
+it("shows the key figures, the oldest pending requests and every provider", async () => {
   renderReports();
-  const waiting = await rows("Pending requests by waiting time");
-  expect(waiting).toHaveLength(4);
-  const counts = waiting.map((row) => Number(/(\d+) requests?$/.exec(row.textContent)?.[1]));
-  expect(counts.reduce((sum, count) => sum + count, 0)).toBe(16);
+  expect(await providerRows()).toHaveLength(6);
+  expect(screen.getByText("16 pending")).toBeInTheDocument();
+  expect(screen.getByText("67%")).toBeInTheDocument();
 
-  const providers = await rows("Jobs by provider");
-  expect(providers).toHaveLength(6);
-  expect(providers[0]).toHaveTextContent(/\d+ accepted, \d+ completed$/);
+  const [oldest] = getStore()
+    .listRequests()
+    .filter((request) => request.status === "pending");
+  const waiting = within(screen.getByRole("list", { name: "Longest waiting requests" }));
+  expect(waiting.getAllByRole("listitem")).toHaveLength(5);
+  expect(waiting.getAllByRole("link")[0]).toHaveAttribute("href", `/requests/${oldest?.id}`);
+  expect(screen.getByRole("link", { name: "View all 16 pending" })).toHaveAttribute(
+    "href",
+    "/?status=pending&sort=createdAt&order=asc",
+  );
+});
+
+it("lets the keyboard read the chart, one period at a time", async () => {
+  renderReports();
+  const chart = await screen.findByRole("group", { name: /^Chart/ });
+  const periods = within(chart).getAllByRole("listitem");
+  const hoursOf = (index: number) => periods[index]?.textContent.split(": ")[0] ?? "missing";
+  expect(periods).toHaveLength(12);
+
+  act(() => chart.focus());
+  expect(within(chart).getByText(hoursOf(11))).toBeInTheDocument();
+  await userEvent.keyboard("{ArrowLeft}");
+  expect(within(chart).getByText(hoursOf(10))).toBeInTheDocument();
+  expect(within(chart).queryByText(hoursOf(11))).not.toBeInTheDocument();
 });
 
 it("shows an error, then recovers after retry", async () => {
@@ -50,7 +70,7 @@ it("shows an error, then recovers after retry", async () => {
   );
   fetchMock.mockImplementation(callRoute);
   await userEvent.click(screen.getByRole("button", { name: "Retry" }));
-  expect(await rows("Jobs by provider")).toHaveLength(6);
+  expect(await providerRows()).toHaveLength(6);
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
